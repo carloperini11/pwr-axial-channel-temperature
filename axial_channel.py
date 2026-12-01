@@ -50,7 +50,6 @@ T_clad=T_cool+q_lin(z)*R_conv
 T_max=T_cool+q_lin(z)*(R_conv+R_cl+R_g+R_f)
 
 # Results
-
 print(f"T_out (analytical): {T_cool_exact[-1]:.2f} C | T_out (numerical): {T_cool[-1]:.2f} C")
 print(f"Max clad T: {T_clad.max():.1f} C at z={z_clad_exact*100:.1f} cm (analytical) / {z[np.argmax(T_clad)]*100:.1f}(numerical)")
 print(f"Max fuel T: {T_max.max():.1f} C at z={z_fuel_exact*100:.17} cm (analytical) / {z[np.argmax(T_max)]*100:.1f} cm (numerical)")

@@ -45,16 +45,46 @@ N=100
 z=np.linspace(-H/2, H/2, N+1)
 dz=z[1]-z[0]
 z_mid=0.5*(z[:-1]+z[1:])
+
 T_cool=np.zeros(N+1)
+T_cool[0]=T_in
 
 for i in range(N):
-    T_cool[i+1]=T_cool[1]+q_lin(z_mid[1]*dz/(m_dot*cp))
+    T_cool[i+1]=T_cool[i]+q_lin(z_mid[i])*dz/(m_dot*cp)
 
 T_clad=T_cool+q_lin(z)*R_conv
 T_max=T_cool+q_lin(z)*(R_conv+R_cl+R_g+R_f)
 
 # Results
 print(f"T_out (analytical): {T_cool_exact[-1]:.2f} C | T_out (numerical): {T_cool[-1]:.2f} C")
-print(f"Max clad T: {T_clad.max():.1f} C at z={z_clad_exact*100:.1f} cm (analytical) / {z[np.argmax(T_clad)]*100:.1f}(numerical)")
-print(f"Max fuel T: {T_max.max():.1f} C at z={z_fuel_exact*100:.17} cm (analytical) / {z[np.argmax(T_max)]*100:.1f} cm (numerical)")
 
+print(f"Max clad T: {T_clad.max():.1f} C at z={z_clad_exact*100:.1f} cm (analytical) / {z[np.argmax(T_clad)]*100:.1f} cm (numerical)")
+
+print(f"Max fuel T: {T_max.max():.1f} C at z={z_fuel_exact*100:.1f} cm (analytical) / {z[np.argmax(T_max)]*100:.1f} cm (numerical)")
+
+# Graphs
+fig, (ax1, ax2)=plt.subplots(1, 2, figsize=(10, 4.5))
+
+ax1.plot(z_a*100, T_cool_exact, 'b-', label='Coolant (analytical)')
+ax1.plot(z_a*100, T_clad_exact, 'g-', label='Clad outer surface (analytical)')
+ax1.plot(z*100, T_cool, 'ko', markersize=3, label='Finite volume')
+ax1.plot(z*100, T_clad, 'ko', markersize=3, markevery=5)
+ax1.axvline(z_clad_exact*100, color='gray', linestyle='--', linewidth=1)
+ax1.set_xlabel('Axial position z [cm]')
+ax1.set_ylabel('Temperature [°C]')
+ax1.set_title('Coolant and clad temperature')
+ax1.grid(True, alpha=0.3)
+ax1.legend(loc='upper left')
+
+ax2.plot(z_a*100, T_max_exact, 'r-', label='Fuel centerline (analytical)')
+ax2.plot(z*100, T_max, 'ko', markersize=3, markevery=5, label='Finite volume')
+ax2.axvline(z_fuel_exact*100, color='gray', linestyle='--', linewidth=1)
+ax2.set_xlabel('Axial position z [cm]')
+ax2.set_ylabel('Temperature [°C]')
+ax2.set_title('Fuel Centerline')
+ax2.grid(True, alpha=0.3)
+ax2.legend()
+
+fig.suptitle('Axial Temperature Distribution in a PWR Hot Channel')
+plt.tight_layout()
+plt.savefig('axial_profiles.png', dpi=200)

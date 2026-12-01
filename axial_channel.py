@@ -30,3 +30,28 @@ def q_lin(z)
     return q_0*np.cos(np.pi*z/H_e)
 
 # Analytical solution
+z_a=np.linspace(-H/2, H/2, 400)
+A=q_0*H_e/(np.pi*m_dot*cp)
+T_cool_exact=T_in+A*(np.sin(np.pi*z_a/H_e)+np.sin(np.pi*H/(2*H_e)))
+T_clad_exact=T_cool_exact+q_lin(z_a)*R_conv
+T_max_exact=T_cool_exact+q_lin(z_a)*(R_conv+R_cl+R_g+R_f)
+
+# 1D Finite-Volume energy balance 
+N=100
+z=np.linspace(-H/2, H/2, N+1)
+dz=z[1]-z[0]
+z_mid=0.5*(z[:-1]+z[1:])
+T_cool=np.zeros(N+1)
+
+for i in range(N):
+    T_cool[i+1]=T_cool[1]+q_lin(z_mid[1]*dz/(m_dot*cp))
+
+T_clad=T_cool+q_lin(z)*R_conv
+T_max=T_cool+q_lin(z)*(R_conv+R_cl+R_g+R_f)
+
+# Results
+
+print(f"T_out (analytical): {T_cool_exact[-1]:.2f} C | T_out (numerical): {T_cool[-1]:.2f} C")
+print(f"Max clad T: {T_clad.max():.1f} C at z={z_clad_exact*100:.1f} cm (analytical) / {z[np.argmax(T_clad)]*100:.1f}(numerical)")
+print(f"Max fuel T: {T_max.max():.1f} C at z={z_fuel_exact*100:.17} cm (analytical) / {z[np.argmax(T_max)]*100:.1f} cm (numerical)")
+

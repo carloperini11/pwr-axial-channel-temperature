@@ -26,7 +26,7 @@ R_cl=np.log(R_clad/R_gap)/(2*np.pi*k_clad)
 R_g=1.0/(2*np.pi*R_fuel*h_gap)
 R_f=1.0/(4*np.pi*k_fuel)
 
-def q_lin(z)
+def q_lin(z): 
     return q_0*np.cos(np.pi*z/H_e)
 
 # Analytical solution

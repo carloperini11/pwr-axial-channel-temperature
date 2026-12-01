@@ -36,6 +36,10 @@ T_cool_exact=T_in+A*(np.sin(np.pi*z_a/H_e)+np.sin(np.pi*H/(2*H_e)))
 T_clad_exact=T_cool_exact+q_lin(z_a)*R_conv
 T_max_exact=T_cool_exact+q_lin(z_a)*(R_conv+R_cl+R_g+R_f)
 
+# Position of maximum temperature
+z_clad_exact=H_e/np.pi*np.arctan(A/(q_0*R_conv))
+z_fuel_exact=H_e/np.pi*np.arctan(A/(q_0*(R_conv+R_cl+R_g+R_f)))
+
 # 1D Finite-Volume energy balance 
 N=100
 z=np.linspace(-H/2, H/2, N+1)
